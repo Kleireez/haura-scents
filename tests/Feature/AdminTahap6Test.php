@@ -6,6 +6,8 @@ use App\Models\Admin;
 use App\Models\Aroma;
 use App\Models\Botol;
 use App\Models\KategoriAroma;
+use App\Models\Pembayaran;
+use App\Models\Transaksi;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -117,5 +119,34 @@ class AdminTahap6Test extends TestCase
             ])->assertRedirect(route('admin.botol.index'));
 
         $this->assertSame(50, $botol->fresh()->ukuran_ml);
+    }
+
+    public function test_dashboard_tampilkan_pesanan_siap_diambil_dan_status_tunai(): void
+    {
+        $trx = Transaksi::create([
+            'kode_transaksi'    => 'HS-SIAP01',
+            'sumber'            => 'online',
+            'nama_pembeli'      => 'Nadia',
+            'no_whatsapp'       => '081234567890',
+            'tanggal_transaksi' => now(),
+            'tanggal_ambil'     => null,
+            'status'            => 'siap_diambil',
+            'total_harga'       => 120000,
+        ]);
+
+        Pembayaran::create([
+            'id_transaksi' => $trx->id_transaksi,
+            'metode'       => 'tunai',
+            'jumlah_bayar' => 120000,
+            'status_bayar' => 'menunggu',
+        ]);
+
+        $this->actingAs($this->admin, 'admin')
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Pesanan Siap Diambil')
+            ->assertSee('HS-SIAP01')
+            ->assertSee('Ambil kapan saja saat jam buka')
+            ->assertSee('Bayar tunai di toko');
     }
 }
