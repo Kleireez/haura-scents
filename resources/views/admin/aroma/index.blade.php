@@ -4,11 +4,19 @@
 @section('judul_halaman', 'Kelola Aroma')
 
 @section('content')
-@php($format = \App\Support\Format::class)
+@php
+    $format = \App\Support\Format::class;
+    $fotoFallback = [
+        'images/studio-3.jpg',
+        'images/studio-4.jpg',
+        'images/studio-1.png',
+        'images/studio-2.png',
+    ];
+@endphp
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h5 mb-0">Daftar Aroma Parfum</h1>
-    <a href="{{ route('admin.aroma.create') }}" class="btn btn-haura">+ Tambah Aroma</a>
+    <h1 class="h5 fw-semibold mb-0">Daftar Aroma Parfum</h1>
+    <a href="{{ route('admin.aroma.create') }}" class="btn btn-haura rounded-pill px-3">+ Tambah Aroma</a>
 </div>
 
 <form method="GET" action="{{ route('admin.aroma.index') }}" class="row g-2 mb-3">
@@ -38,54 +46,52 @@
     </div>
 </form>
 
-<div class="kartu-info p-0 overflow-hidden">
+<div class="admin-card overflow-hidden">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th style="width:64px">Foto</th>
+                    <th style="width:72px">Foto</th>
                     <th>Nama Aroma</th>
                     <th>Kategori</th>
                     <th>Harga / ml</th>
                     <th>Stok</th>
                     <th>Status</th>
-                    <th style="width:230px">Aksi</th>
+                    <th style="width:240px">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($daftarAroma as $aroma)
+                    @php
+                        $gambarAroma = $aroma->foto
+                            ? asset('storage/' . $aroma->foto)
+                            : asset($fotoFallback[$aroma->id_aroma % count($fotoFallback)]);
+                    @endphp
                     <tr class="{{ $aroma->aktif ? '' : 'table-secondary' }}">
                         <td>
-                            @if ($aroma->foto)
-                                <img src="{{ asset('storage/' . $aroma->foto) }}" alt="{{ $aroma->nama_aroma }}"
-                                     class="rounded object-fit-cover" style="width:44px;height:44px;">
-                            @else
-                                <div class="rounded bg-light border d-flex align-items-center justify-content-center small text-muted"
-                                     style="width:44px;height:44px;">
-                                    {{ mb_strtoupper(mb_substr($aroma->nama_aroma, 0, 1)) }}
-                                </div>
-                            @endif
+                            <img src="{{ $gambarAroma }}" alt="{{ $aroma->nama_aroma }}"
+                                 class="rounded-3 border object-fit-cover" style="width:52px;height:52px;background:#f4f4f4;">
                         </td>
                         <td>
                             <div class="fw-semibold">{{ $aroma->nama_aroma }}</div>
                             @if ($aroma->populer)
-                                <span class="badge text-bg-warning">Populer</span>
+                                <span class="badge rounded-pill admin-pill-amber">Populer</span>
                             @endif
                         </td>
                         <td>{{ $aroma->kategori->nama_kategori ?? '-' }}</td>
-                        <td class="tabular-nums">{{ $format::rupiah($aroma->harga_per_ml) }}</td>
+                        <td class="tabular-nums fw-medium">{{ $format::rupiah($aroma->harga_per_ml) }}</td>
                         <td>
                             @if ($aroma->status_stok === 'kosong')
-                                <span class="badge text-bg-secondary">Kosong</span>
+                                <span class="badge rounded-pill admin-pill-rose">Kosong</span>
                             @else
-                                <span class="badge text-bg-success">Tersedia</span>
+                                <span class="badge rounded-pill admin-pill-mint">Tersedia</span>
                             @endif
                         </td>
                         <td>
                             @if ($aroma->aktif)
-                                <span class="badge text-bg-light border">Tampil</span>
+                                <span class="badge rounded-pill text-bg-light border">Tampil</span>
                             @else
-                                <span class="badge text-bg-dark">Disembunyikan</span>
+                                <span class="badge rounded-pill text-bg-dark">Disembunyikan</span>
                             @endif
                         </td>
                         <td>
