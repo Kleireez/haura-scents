@@ -17,6 +17,15 @@
     }
     $metodeAwal = old('metode_bayar', 'qris');
     $adaBotol = $daftarBotol->isNotEmpty();
+    $fotoFallback = [
+        'images/studio-3.jpg',
+        'images/studio-4.jpg',
+        'images/studio-1.png',
+        'images/studio-2.png',
+    ];
+    $urlFotoAroma = fn ($a) => $a->foto
+        ? asset('storage/' . $a->foto)
+        : asset($fotoFallback[$a->id_aroma % count($fotoFallback)]);
 @endphp
 
 <div class="container container-hs py-4 py-md-5">
@@ -59,6 +68,18 @@
                                         </button>
                                     </div>
 
+                                    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 p-3 mb-3 rounded-3 border pratinjau-aroma d-none" style="background: var(--hs-studio);">
+                                        <img src="" alt="" class="rounded-3 flex-shrink-0 border foto-pratinjau-aroma" style="width: 112px; height: 112px; object-fit: cover; background: #fff;">
+                                        <div class="min-w-0 flex-grow-1">
+                                            <div class="fs-6 fw-semibold nama-pratinjau-aroma"></div>
+                                            <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                                <span class="hs-price small harga-pratinjau-aroma"></span>
+                                                <span class="hs-badge-emerald ketahanan-pratinjau-aroma d-none"></span>
+                                            </div>
+                                            <p class="text-muted small mb-0 mt-2 deskripsi-pratinjau-aroma d-none"></p>
+                                        </div>
+                                    </div>
+
                                     <div class="row g-3">
                                         <div class="col-12 col-sm-8">
                                             <label class="form-label small fw-semibold">Aroma <span class="text-danger">*</span></label>
@@ -68,6 +89,9 @@
                                                     <option value="{{ $aroma->id_aroma }}"
                                                             data-nama="{{ $aroma->nama_aroma }}"
                                                             data-harga="{{ $aroma->harga_per_ml }}"
+                                                            data-foto="{{ $urlFotoAroma($aroma) }}"
+                                                            data-ketahanan="{{ $aroma->ketahanan ?? '' }}"
+                                                            data-deskripsi="{{ \Illuminate\Support\Str::limit(strip_tags((string) $aroma->deskripsi), 110) }}"
                                                             @selected((string) ($row['id_aroma'] ?? '') === (string) $aroma->id_aroma)>
                                                         {{ $aroma->nama_aroma }} &mdash; {{ Format::rupiah($aroma->harga_per_ml) }}/ml
                                                     </option>
@@ -256,6 +280,18 @@
                     <button type="button" class="btn btn-link btn-sm text-muted text-decoration-none p-0 tombol-hapus-item">Hapus</button>
                 </div>
 
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 p-3 mb-3 rounded-3 border pratinjau-aroma d-none" style="background: var(--hs-studio);">
+                    <img src="" alt="" class="rounded-3 flex-shrink-0 border foto-pratinjau-aroma" style="width: 112px; height: 112px; object-fit: cover; background: #fff;">
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="fs-6 fw-semibold nama-pratinjau-aroma"></div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                            <span class="hs-price small harga-pratinjau-aroma"></span>
+                            <span class="hs-badge-emerald ketahanan-pratinjau-aroma d-none"></span>
+                        </div>
+                        <p class="text-muted small mb-0 mt-2 deskripsi-pratinjau-aroma d-none"></p>
+                    </div>
+                </div>
+
                 <div class="row g-3">
                     <div class="col-12 col-sm-8">
                         <label class="form-label small fw-semibold">Aroma <span class="text-danger">*</span></label>
@@ -264,7 +300,10 @@
                             @foreach ($daftarAroma as $aroma)
                                 <option value="{{ $aroma->id_aroma }}"
                                         data-nama="{{ $aroma->nama_aroma }}"
-                                        data-harga="{{ $aroma->harga_per_ml }}">
+                                        data-harga="{{ $aroma->harga_per_ml }}"
+                                        data-foto="{{ $urlFotoAroma($aroma) }}"
+                                        data-ketahanan="{{ $aroma->ketahanan ?? '' }}"
+                                        data-deskripsi="{{ \Illuminate\Support\Str::limit(strip_tags((string) $aroma->deskripsi), 110) }}">
                                     {{ $aroma->nama_aroma }} &mdash; {{ Format::rupiah($aroma->harga_per_ml) }}/ml
                                 </option>
                             @endforeach
@@ -363,16 +402,45 @@
             const optAroma = selectAroma.selectedOptions[0];
             const namaAroma = optAroma?.dataset.nama || 'Aroma belum dipilih';
             const hargaPerMl = Number(optAroma?.dataset.harga || 0);
+            const fotoAroma = optAroma?.dataset.foto || '';
+            const ketahanan = optAroma?.dataset.ketahanan || '';
+            const deskripsi = optAroma?.dataset.deskripsi || '';
             const ml = Math.max(0, parseInt(inputMl.value, 10) || 0);
             const hargaBotol = pakaiToko ? Number(selectBotol.selectedOptions[0]?.dataset.harga || 0) : 0;
+
+            const pratinjau = baris.querySelector('.pratinjau-aroma');
+            if (pratinjau) {
+                if (fotoAroma) {
+                    const img = pratinjau.querySelector('.foto-pratinjau-aroma');
+                    img.src = fotoAroma;
+                    img.alt = 'Foto ' + namaAroma;
+                    pratinjau.querySelector('.nama-pratinjau-aroma').textContent = namaAroma;
+                    pratinjau.querySelector('.harga-pratinjau-aroma').textContent = formatRupiah(hargaPerMl) + ' / ml';
+                    const elKetahanan = pratinjau.querySelector('.ketahanan-pratinjau-aroma');
+                    elKetahanan.textContent = ketahanan;
+                    elKetahanan.classList.toggle('d-none', !ketahanan);
+                    const elDesk = pratinjau.querySelector('.deskripsi-pratinjau-aroma');
+                    elDesk.textContent = deskripsi;
+                    elDesk.classList.toggle('d-none', !deskripsi);
+                    pratinjau.classList.remove('d-none');
+                } else {
+                    pratinjau.classList.add('d-none');
+                }
+            }
 
             const subtotal = (hargaPerMl * ml) + hargaBotol;
             baris.querySelector('.subtotal-item').textContent = formatRupiah(subtotal);
             total += subtotal;
 
             const labelBotol = pakaiToko ? 'Botol Toko' : 'Botol Sendiri';
-            htmlRingkasan += '<div class="d-flex justify-content-between gap-2">'
-                + '<span>' + esc(namaAroma) + ' (' + ml + ' ml + ' + labelBotol + ')</span>'
+            const thumbHtml = fotoAroma
+                ? '<img src="' + esc(fotoAroma) + '" alt="' + esc(namaAroma) + '" class="rounded-2 border flex-shrink-0" style="width:48px;height:48px;object-fit:cover;background:#fff;">'
+                : '';
+            htmlRingkasan += '<div class="d-flex align-items-center justify-content-between gap-2">'
+                + '<div class="d-flex align-items-center gap-2 min-w-0">'
+                + thumbHtml
+                + '<span class="text-truncate">' + esc(namaAroma) + ' (' + ml + ' ml + ' + labelBotol + ')</span>'
+                + '</div>'
                 + '<strong class="hs-price flex-shrink-0">' + formatRupiah(subtotal) + '</strong>'
                 + '</div>';
         });
