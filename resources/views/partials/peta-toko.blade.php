@@ -5,7 +5,9 @@
     $alamatMap = $nilai($toko?->alamat);
     $jamMap = $nilai($toko?->jam_buka);
     $mapId = $mapId ?? 'petaTokoHaura';
-    $linkGoogleMaps = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($alamatMap ?? $namaTokoMap);
+    $latToko = 0.5598607396345403;
+    $lngToko = 101.43604509517132;
+    $linkGoogleMaps = 'https://www.google.com/maps/search/?api=1&query=' . $latToko . ',' . $lngToko;
 @endphp
 
 <div class="hs-map-shell">
@@ -14,6 +16,8 @@
          data-nama="{{ $namaTokoMap }}"
          data-alamat="{{ $alamatMap ?? '' }}"
          data-jam="{{ $jamMap ?? '' }}"
+         data-lat="{{ $latToko }}"
+         data-lng="{{ $lngToko }}"
          aria-label="Peta interaktif lokasi {{ $namaTokoMap }}"></div>
 
     <a href="{{ $linkGoogleMaps }}" target="_blank" rel="noopener"
@@ -39,15 +43,18 @@
             }[c]));
 
             document.querySelectorAll('.hs-map-canvas').forEach((el) => {
-                // Default titik awal Indonesia (Bandung) sebelum alamat dari info_toko ditemukan.
-                const defaultCoord = [-6.9175, 107.6191];
-                const nama = el.dataset.nama || 'Haura Scents';
+                const lat = parseFloat(el.dataset.lat);
+                const lng = parseFloat(el.dataset.lng);
+                const titikToko = (Number.isFinite(lat) && Number.isFinite(lng))
+                    ? [lat, lng]
+                    : [0.5598607396345403, 101.43604509517132];
+                const nama = el.dataset.nama || 'Haura Parfum';
                 const alamat = (el.dataset.alamat || '').trim();
                 const jam = (el.dataset.jam || '').trim();
 
                 const map = L.map(el, {
-                    center: defaultCoord,
-                    zoom: alamat ? 15 : 13,
+                    center: titikToko,
+                    zoom: 17,
                     scrollWheelZoom: false
                 });
 
@@ -65,25 +72,10 @@
                 });
 
                 const popupHtml = '<strong>' + esc(nama) + '</strong>'
-                    + (alamat ? '<br><small>' + esc(alamat) + '</small>' : '<br><small>Alamat belum diatur di Info Toko.</small>')
+                    + (alamat ? '<br><small>' + esc(alamat) + '</small>' : '')
                     + (jam ? '<br><small>Jam buka: ' + esc(jam) + '</small>' : '');
 
-                const marker = L.marker(defaultCoord, { icon: pinIcon }).addTo(map).bindPopup(popupHtml);
-
-                if (alamat) {
-                    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(alamat))
-                        .then((res) => res.ok ? res.json() : [])
-                        .then((rows) => {
-                            if (!Array.isArray(rows) || !rows.length) return;
-                            const lat = parseFloat(rows[0].lat);
-                            const lon = parseFloat(rows[0].lon);
-                            if (Number.isFinite(lat) && Number.isFinite(lon)) {
-                                map.setView([lat, lon], 16);
-                                marker.setLatLng([lat, lon]);
-                            }
-                        })
-                        .catch(() => {});
-                }
+                L.marker(titikToko, { icon: pinIcon }).addTo(map).bindPopup(popupHtml);
             });
         })();
         </script>
