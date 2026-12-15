@@ -4,88 +4,188 @@
 
 @section('content')
 @php
+    use App\Support\Format;
+
     $kosong = $aroma->status_stok === 'kosong';
-    $linkPesan = \Illuminate\Support\Facades\Route::has('pesan.create')
-        ? route('pesan.create', ['aroma' => $aroma->id_aroma])
-        : url('/pesan?aroma=' . $aroma->id_aroma);
+    $namaKat = $aroma->kategori->nama_kategori ?? 'Refill';
+    $kelasChip = match (mb_strtolower($namaKat)) {
+        'fresh'  => 'hs-chip-fresh',
+        'floral' => 'hs-chip-floral',
+        'woody'  => 'hs-chip-woody',
+        'manis'  => 'hs-chip-manis',
+        default  => '',
+    };
+
+    $fotoFallback = [
+        'images/studio-3.jpg',
+        'images/studio-4.jpg',
+        'images/studio-1.png',
+        'images/studio-2.png',
+    ];
+    $gambar = $aroma->foto
+        ? asset('storage/' . $aroma->foto)
+        : asset($fotoFallback[$aroma->id_aroma % count($fotoFallback)]);
+
+    $linkPesan = route('pesan.create', ['aroma' => $aroma->id_aroma]);
 @endphp
 
-<div class="container py-4">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('aroma.index') }}">Aroma</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ $aroma->nama_aroma }}</li>
-        </ol>
+<div class="container container-hs py-4 py-md-5">
+    <nav aria-label="Breadcrumb" class="small text-muted mb-4">
+        <a href="{{ route('beranda') }}" class="text-muted text-decoration-none">Beranda</a>
+        <span class="mx-1">&gt;</span>
+        <a href="{{ route('aroma.index') }}" class="text-muted text-decoration-none">Koleksi Aroma</a>
+        <span class="mx-1">&gt;</span>
+        <span class="text-dark fw-medium">{{ $aroma->nama_aroma }}</span>
     </nav>
 
-    <div class="row g-4">
-        <div class="col-12 col-md-5">
-            <div class="ratio ratio-1x1 bg-light rounded overflow-hidden">
-                @if ($aroma->foto)
-                    <img src="{{ asset('storage/' . $aroma->foto) }}"
-                         alt="Foto aroma {{ $aroma->nama_aroma }}" class="object-fit-cover">
-                @else
-                    <div class="d-flex align-items-center justify-content-center display-1 text-secondary">
-                        {{ mb_strtoupper(mb_substr($aroma->nama_aroma, 0, 1)) }}
-                    </div>
+    <div class="row g-4 g-lg-5 align-items-start">
+        {{-- Kiri: Foto Studio --}}
+        <div class="col-12 col-lg-6">
+            <div class="hs-studio-tile border">
+                <img src="{{ $gambar }}" alt="Foto aroma {{ $aroma->nama_aroma }}">
+                @if ($aroma->populer)
+                    <span class="hs-badge-populer">Populer</span>
                 @endif
             </div>
         </div>
 
-        <div class="col-12 col-md-7">
-            <div class="mb-2 d-flex flex-wrap gap-1">
-                <span class="badge text-bg-light border">{{ $aroma->kategori->nama_kategori ?? '-' }}</span>
-                @if ($aroma->populer)
-                    <span class="badge text-bg-warning">Populer</span>
-                @endif
+        {{-- Kanan: Detail, Estimasi Cepat ml, WA, atau Daftar Tunggu --}}
+        <div class="col-12 col-lg-6 d-flex flex-column gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="hs-chip-cat {{ $kelasChip }}">{{ $namaKat }}</span>
                 @if ($kosong)
-                    <span class="badge text-bg-secondary">Stok kosong</span>
+                    <span class="hs-stock-empty">Stok Kosong</span>
                 @else
-                    <span class="badge text-bg-success">Tersedia</span>
+                    <span class="hs-badge-emerald-soft py-1 px-2">Tersedia</span>
                 @endif
             </div>
 
-            <h1 class="h3">{{ $aroma->nama_aroma }}</h1>
-            <p class="fs-4 fw-semibold mb-3">
-                Rp{{ number_format($aroma->harga_per_ml, 0, ',', '.') }}
-                <span class="fs-6 fw-normal text-muted">per ml</span>
-            </p>
+            <h1 class="h2 judul-seksi mb-0">{{ $aroma->nama_aroma }}</h1>
 
-            <dl class="row mb-3">
-                <dt class="col-sm-4">Ketahanan</dt>
-                <dd class="col-sm-8">{{ $aroma->ketahanan ?: 'Belum ada keterangan. Tanyakan ke penjual.' }}</dd>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <span class="h3 hs-price mb-0">
+                    {{ Format::rupiah($aroma->harga_per_ml) }}
+                    <span class="fs-6 fw-normal text-muted">/ ml</span>
+                </span>
+                @if ($aroma->ketahanan)
+                    <span class="hs-badge-emerald">{{ \Illuminate\Support\Str::limit($aroma->ketahanan, 22, '') }}</span>
+                @endif
+            </div>
 
-                <dt class="col-sm-4">Asal produk</dt>
-                <dd class="col-sm-8">{{ $aroma->asal_produk ?: '-' }}</dd>
-            </dl>
+            {{-- Estimasi Cepat Harga --}}
+            <div class="hs-surface-strip p-3">
+                <div class="small fw-semibold mb-2">Estimasi Cepat Harga (bawa botol sendiri)</div>
+                <div class="d-flex flex-wrap gap-2 mb-2" id="estimasiMlGroup">
+                    @foreach ([15, 30, 50, 100] as $ml)
+                        <button type="button"
+                                class="btn btn-sm {{ $ml === 30 ? 'btn-haura' : 'btn-outline-haura' }} tabular-nums js-est-ml"
+                                data-ml="{{ $ml }}">
+                            {{ $ml }} ml
+                        </button>
+                    @endforeach
+                </div>
+                <div class="small text-muted">
+                    Perkiraan isi <strong class="text-dark tabular-nums" id="estLabelMl">30 ml</strong>:
+                    <strong class="text-dark tabular-nums" id="estHarga">{{ Format::rupiah($aroma->harga_per_ml * 30) }}</strong>
+                    (Rp0 biaya botol)
+                </div>
+            </div>
 
-            <h2 class="h6">Tentang aroma ini</h2>
-            <p>{!! nl2br(e($aroma->deskripsi ?: 'Belum ada deskripsi.')) !!}</p>
+            {{-- Informasi Terstruktur --}}
+            <div class="kartu-info p-3 p-md-4 d-flex flex-column gap-3">
+                <div>
+                    <div class="small fw-semibold mb-1">Deskripsi &amp; Notes</div>
+                    <p class="small text-muted mb-0">{!! nl2br(e($aroma->deskripsi ?: 'Belum ada deskripsi aroma.')) !!}</p>
+                </div>
 
-            <div class="d-flex flex-wrap gap-2 mt-4">
+                <div class="border-top pt-3 row g-2 small">
+                    <div class="col-5 text-muted">Asal Produk</div>
+                    <div class="col-7 fw-medium">{{ $aroma->asal_produk ?: '-' }}</div>
+
+                    <div class="col-5 text-muted">Perkiraan Ketahanan</div>
+                    <div class="col-7 fw-medium">{{ $aroma->ketahanan ?: 'Tanyakan ke penjual' }}</div>
+                </div>
+
+                <p class="small text-muted fst-italic border-top pt-2 mb-0">
+                    Ketahanan dapat berbeda tergantung campuran (mix) parfum dan pemakaian di kulit/baju.
+                </p>
+            </div>
+
+            {{-- Tombol Aksi --}}
+            <div class="d-flex flex-column gap-2 pt-1">
                 @if ($kosong)
-                    <button type="button" class="btn btn-dark" disabled>Stok sedang kosong</button>
+                    <button type="button" class="btn btn-haura w-100 py-3 text-uppercase" disabled>Stok Kosong</button>
                 @else
-                    <a href="{{ $linkPesan }}" class="btn btn-dark">Pesan aroma ini</a>
+                    <a href="{{ $linkPesan }}" class="btn btn-haura w-100 py-3 text-uppercase">Pesan Aroma Ini</a>
                 @endif
 
                 @if ($linkWa)
-                    <a href="{{ $linkWa }}" target="_blank" rel="noopener" class="btn btn-outline-haura">
-                        Tanya penjual via WhatsApp
+                    <a href="{{ $linkWa }}" target="_blank" rel="noopener"
+                       class="btn btn-wa w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
+                        <span class="material-symbols-outlined fs-6">chat</span>
+                        <span>Tanya Penjual / Request Mix via WhatsApp</span>
                     </a>
                 @else
-                    <button type="button" class="btn btn-outline-secondary" disabled>
+                    <button type="button" class="btn btn-outline-haura w-100 py-2" disabled>
                         WhatsApp toko belum tersedia
                     </button>
                 @endif
             </div>
 
+            {{-- Daftar Tunggu Stok (FR-08: muncul jika aroma kosong) --}}
             @if ($kosong)
-                <p class="small text-muted mt-3 mb-0">
-                    Aroma ini sedang kosong. Kamu tetap bisa menanyakan kapan tersedia lewat WhatsApp.
-                </p>
+                <section class="kartu-info p-3 p-md-4 mt-2">
+                    <h2 class="h6 fw-semibold mb-1">Ingatkan Saya Saat Stok Tersedia</h2>
+                    <p class="small text-muted mb-3">
+                        Tinggalkan nama dan nomor WhatsApp Anda. Penjual akan mengabari saat {{ $aroma->nama_aroma }} tersedia kembali.
+                    </p>
+
+                    <form action="{{ route('tunggu.store', $aroma) }}" method="POST" class="d-flex flex-column gap-3">
+                        @csrf
+                        <div>
+                            <label for="nama_pembeli" class="form-label small fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
+                            <input type="text" id="nama_pembeli" name="nama_pembeli" maxlength="100" required
+                                   value="{{ old('nama_pembeli') }}"
+                                   class="form-control @error('nama_pembeli') is-invalid @enderror">
+                            @error('nama_pembeli')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div>
+                            <label for="no_whatsapp" class="form-label small fw-semibold">Nomor WhatsApp <span class="text-danger">*</span></label>
+                            <input type="tel" id="no_whatsapp" name="no_whatsapp" maxlength="20" required
+                                   value="{{ old('no_whatsapp') }}" placeholder="081234567890"
+                                   class="form-control tabular-nums @error('no_whatsapp') is-invalid @enderror">
+                            @error('no_whatsapp')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <button type="submit" class="btn btn-haura py-2">Daftar Tunggu Stok</button>
+                    </form>
+                </section>
             @endif
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+    const hargaPerMl = {{ (int) $aroma->harga_per_ml }};
+    const tombolList = document.querySelectorAll('.js-est-ml');
+    const elMl = document.getElementById('estLabelMl');
+    const elHarga = document.getElementById('estHarga');
+    if (!tombolList.length || !elMl || !elHarga) return;
+
+    tombolList.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const ml = Number(btn.dataset.ml || 30);
+            tombolList.forEach((b) => {
+                const aktif = b === btn;
+                b.classList.toggle('btn-haura', aktif);
+                b.classList.toggle('btn-outline-haura', !aktif);
+            });
+            elMl.textContent = ml + ' ml';
+            elHarga.textContent = 'Rp' + (ml * hargaPerMl).toLocaleString('id-ID');
+        });
+    });
+})();
+</script>
+@endpush
