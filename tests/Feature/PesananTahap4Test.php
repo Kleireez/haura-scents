@@ -66,6 +66,19 @@ class PesananTahap4Test extends TestCase
         ]);
     }
 
+    public function test_beranda_dan_info_toko_tampil_dengan_baik(): void
+    {
+        $this->get(route('beranda'))
+            ->assertOk()
+            ->assertSee('Koleksi Parfum Refill')
+            ->assertSee('Aroma Uji A');
+
+        $this->get(route('toko'))
+            ->assertOk()
+            ->assertSee('Info &amp; Lokasi Toko', false)
+            ->assertSee('Haura Scents');
+    }
+
     public function test_form_pesan_tampil_dan_hanya_menampilkan_aroma_tersedia(): void
     {
         $response = $this->get(route('pesan.create', ['aroma' => $this->aromaTersedia->id_aroma]));

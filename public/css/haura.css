@@ -1,116 +1,534 @@
 /* =====================================================================
-   Gaya Haura Scents (satu file).
-   Warna dan tampilan dasar ada di variabel :root, jadi mudah diganti
-   saat template pilihan sudah ada.
+   Haura Scents Design System — High-Contrast White-Canvas Marketplace
+   Token dari haura_scents_design_system.md (Google Stitch)
    ===================================================================== */
 :root {
-  --haura-utama: #5b4363;
-  --haura-utama-gelap: #46324d;
-  --haura-aksen: #b9935a;
-  --haura-latar: #faf7f4;
-  --haura-teks: #2e2a30;
-  --haura-gelap: #2b2230;
-  --haura-garis: #ece6e0;
+  --hs-canvas: #ffffff;
+  --hs-studio: #f4f4f4;
+  --hs-strip: #fafafa;
+  --hs-footer: #f8f8f8;
+  --hs-ink: #141414;
+  --hs-ink-hover: #2e2e2e;
+  --hs-muted: #6e6e6e;
+  --hs-border: #eaeaea;
+
+  --hs-bronze: #b88b4a;
+  --hs-emerald: #16a34a;
+  --hs-emerald-tint: #ecfdf5;
+  --hs-emerald-text: #15803d;
+
+  --hs-chip-fresh-bg: #eef6f6;
+  --hs-chip-fresh-text: #2a6363;
+  --hs-chip-floral-bg: #fdf0f4;
+  --hs-chip-floral-text: #9d3c5c;
+  --hs-chip-woody-bg: #f4efea;
+  --hs-chip-woody-text: #6d4c32;
+  --hs-chip-manis-bg: #fef6e7;
+  --hs-chip-manis-text: #9a631a;
+
+  /* Variabel kompatibel admin */
+  --haura-utama: #141414;
+  --haura-utama-gelap: #2e2e2e;
+  --haura-aksen: #b88b4a;
+  --haura-latar: #f8f8f8;
+  --haura-teks: #141414;
+  --haura-gelap: #141414;
+  --haura-garis: #eaeaea;
+
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 body {
   background: var(--haura-latar);
   color: var(--haura-teks);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* ---------- Tombol ---------- */
-.btn-haura {
-  background: var(--haura-utama);
-  border-color: var(--haura-utama);
-  color: #fff;
-}
-.btn-haura:hover,
-.btn-haura:focus {
-  background: var(--haura-utama-gelap);
-  border-color: var(--haura-utama-gelap);
-  color: #fff;
-}
-.btn-outline-haura {
-  border-color: var(--haura-utama);
-  color: var(--haura-utama);
-}
-.btn-outline-haura:hover,
-.btn-outline-haura:focus {
-  background: var(--haura-utama);
-  color: #fff;
-}
-.btn-wa {
-  background: #25d366;
-  border-color: #25d366;
-  color: #fff;
-}
-.btn-wa:hover,
-.btn-wa:focus {
-  background: #1ebe5b;
-  border-color: #1ebe5b;
-  color: #fff;
+body.tema-haura {
+  background: var(--hs-canvas);
+  color: var(--hs-ink);
+  font-size: 0.9375rem;
+  line-height: 1.55;
 }
 
-/* ---------- Navbar pembeli ---------- */
-.navbar-haura {
-  background: #fff;
-  border-bottom: 1px solid var(--haura-garis);
-}
-.brand-haura {
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--haura-utama) !important;
-}
-.navbar-haura .nav-link {
-  color: var(--haura-teks);
-}
-.navbar-haura .nav-link.active {
-  color: var(--haura-utama);
-  font-weight: 600;
+.container-hs {
+  max-width: 1280px;
 }
 
-/* ---------- Beranda ---------- */
-.hero {
-  background: linear-gradient(135deg, #f1e7de 0%, #faf7f4 70%);
-  border-bottom: 1px solid var(--haura-garis);
-}
-.hero-kicker {
-  color: var(--haura-aksen);
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  font-size: 0.8rem;
-}
-.hero h1 {
-  color: var(--haura-utama-gelap);
-  font-weight: 700;
-}
+.font-display,
 .judul-seksi {
-  color: var(--haura-utama-gelap);
-  font-weight: 700;
+  font-family: var(--font-display);
+  color: var(--hs-ink);
+  letter-spacing: -0.015em;
 }
-.langkah-nomor {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  background: var(--haura-utama);
-  color: #fff;
-  font-weight: 700;
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-muted {
+  color: var(--hs-muted) !important;
+}
+
+.material-symbols-outlined {
+  font-size: 20px;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+/* ---------- Header & Navbar Putih Bersih ---------- */
+.hs-header {
+  background: var(--hs-canvas);
+  border-bottom: 1px solid var(--hs-border);
+  z-index: 1030;
+}
+.navbar-haura {
+  min-height: 72px;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.hs-brand-mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--hs-ink);
+  color: #fff;
+  flex-shrink: 0;
+}
+.hs-brand-text {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--hs-ink);
+}
+.navbar-haura .nav-link {
+  color: var(--hs-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.35rem 0;
+  border-bottom: 2px solid transparent;
+  transition: color 150ms ease-out, border-color 150ms ease-out;
+}
+.navbar-haura .nav-link:hover {
+  color: var(--hs-ink);
+}
+.navbar-haura .nav-link.active {
+  color: var(--hs-ink);
+  font-weight: 600;
+  border-bottom-color: var(--hs-ink);
+}
+.hs-icon-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: var(--hs-emerald);
+  text-decoration: none;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+.hs-icon-wa:hover {
+  color: var(--hs-emerald-text);
+  background: var(--hs-emerald-tint);
+}
+.hs-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--hs-ink);
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+.hs-icon-btn:hover {
+  background: var(--hs-studio);
+}
+.hs-toggler {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--hs-border);
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--hs-ink);
+}
+.hs-toggler:focus {
+  box-shadow: none;
+}
+.hs-search-panel {
+  border-top: 1px solid var(--hs-border);
+  background: var(--hs-canvas);
 }
 
-/* ---------- Kartu aroma ---------- */
-.kartu-aroma {
-  border: 1px solid var(--haura-garis);
-  border-radius: 0.75rem;
+/* ---------- Tombol ---------- */
+.btn-haura,
+body.tema-haura .btn-dark {
+  background: var(--hs-ink);
+  border-color: var(--hs-ink);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border-radius: 8px;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+.btn-haura:hover,
+.btn-haura:focus,
+body.tema-haura .btn-dark:hover,
+body.tema-haura .btn-dark:focus {
+  background: var(--hs-ink-hover);
+  border-color: var(--hs-ink-hover);
+  color: #fff;
+}
+.btn-haura:disabled,
+body.tema-haura .btn-dark:disabled {
+  background: var(--hs-studio);
+  border-color: var(--hs-border);
+  color: var(--hs-muted);
+}
+.btn-outline-haura {
+  background: var(--hs-canvas);
+  border: 1px solid var(--hs-border);
+  color: var(--hs-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+.btn-outline-haura:hover,
+.btn-outline-haura:focus {
+  background: var(--hs-studio);
+  border-color: #d4d4d4;
+  color: var(--hs-ink);
+}
+.btn-wa {
+  background: var(--hs-canvas);
+  border: 1px solid var(--hs-emerald);
+  color: var(--hs-emerald-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.btn-wa:hover,
+.btn-wa:focus {
+  background: var(--hs-emerald-tint);
+  border-color: var(--hs-emerald);
+  color: var(--hs-emerald-text);
+}
+
+/* ---------- Form & Kartu Umum ---------- */
+body.tema-haura .form-control,
+body.tema-haura .form-select {
+  border-color: var(--hs-border);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: var(--hs-ink);
+}
+body.tema-haura .form-control:focus,
+body.tema-haura .form-select:focus {
+  border-color: var(--hs-ink);
+  box-shadow: 0 0 0 2px rgba(20, 20, 20, 0.08);
+}
+body.tema-haura .form-check-input:checked {
+  background-color: var(--hs-ink);
+  border-color: var(--hs-ink);
+}
+body.tema-haura .card,
+.kartu-info {
+  background: var(--hs-canvas);
+  border: 1px solid var(--hs-border);
+  border-radius: 14px;
+}
+.hs-surface-strip {
+  background: var(--hs-strip);
+  border: 1px solid var(--hs-border);
+  border-radius: 14px;
+}
+.hs-sticky-side {
+  position: sticky;
+  top: 92px;
+}
+.hs-page-header {
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--hs-border);
+}
+
+/* ---------- Hero Banner Beranda (~280px, gelap-amber menyala) ---------- */
+.hs-hero {
+  position: relative;
+  min-height: 280px;
+  background: #141414;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.hs-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.hs-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(20, 20, 20, 0.92) 0%,
+    rgba(20, 20, 20, 0.72) 48%,
+    rgba(20, 20, 20, 0.18) 100%
+  );
+}
+.hs-hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.hs-hero-sub {
+  font-size: 0.975rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 520px;
+}
+
+/* ---------- Sidebar Filter & Pills (Beranda & Katalog) ---------- */
+.hs-filter-box {
+  background: var(--hs-canvas);
+  border: 1px solid var(--hs-border);
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+}
+.hs-filter-group {
+  border-bottom: 1px solid var(--hs-border);
+  padding: 0.85rem 0;
+}
+.hs-filter-group:last-child {
+  border-bottom: 0;
+  padding-bottom: 0.25rem;
+}
+.hs-filter-group summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--hs-ink);
+}
+.hs-filter-group summary::-webkit-details-marker {
+  display: none;
+}
+.hs-filter-group[open] .hs-chevron {
+  transform: rotate(180deg);
+}
+.hs-chevron {
+  transition: transform 150ms ease-out;
+  color: var(--hs-muted);
+}
+.hs-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--hs-border);
+  background: var(--hs-canvas);
+  color: var(--hs-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.42rem 0.95rem;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+.hs-pill:hover {
+  background: var(--hs-studio);
+}
+.hs-pill.active {
+  background: var(--hs-bronze);
+  border-color: var(--hs-bronze);
+  color: #fff;
+}
+
+/* ---------- Kartu Produk Parfum (Studio Gray #F4F4F4) ---------- */
+.hs-product-card {
+  background: var(--hs-canvas);
+  border: 1px solid var(--hs-border);
+  border-radius: 14px;
+  padding: 0.9rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 150ms ease-out;
+}
+.hs-product-card:hover {
+  border-color: #d2d2d2;
+}
+.hs-studio-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border-radius: 12px;
+  background: var(--hs-studio);
+  overflow: hidden;
+  display: block;
+}
+.hs-studio-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.hs-product-card:hover .hs-studio-tile img {
+  transform: scale(1.03);
+}
+.hs-badge-populer {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  border-radius: 9999px;
+  background: var(--hs-bronze);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.65rem;
+}
+.hs-cat-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--hs-muted);
+}
+.hs-stock-ready {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--hs-emerald-text);
+}
+.hs-stock-empty {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--hs-muted);
+  background: var(--hs-studio);
+  border-radius: 9999px;
+  padding: 0.12rem 0.5rem;
+}
+.hs-product-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--hs-ink);
+  line-height: 1.35;
+}
+.hs-price,
+.harga-aroma {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--hs-ink);
+}
+.hs-badge-emerald {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: var(--hs-emerald);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  white-space: nowrap;
+}
+.hs-badge-emerald-soft {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: var(--hs-emerald-tint);
+  color: var(--hs-emerald-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.3rem 0.8rem;
+}
+.hs-badge-bronze {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: var(--hs-bronze);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.3rem 0.85rem;
+}
+.hs-chip-ml {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: var(--hs-studio);
+  color: var(--hs-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.18rem 0.55rem;
+  font-variant-numeric: tabular-nums;
+}
+.hs-chip-cat {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.55rem;
+  background: var(--hs-studio);
+  color: var(--hs-muted);
+}
+.hs-chip-fresh { background: var(--hs-chip-fresh-bg); color: var(--hs-chip-fresh-text); }
+.hs-chip-floral { background: var(--hs-chip-floral-bg); color: var(--hs-chip-floral-text); }
+.hs-chip-woody { background: var(--hs-chip-woody-bg); color: var(--hs-chip-woody-text); }
+.hs-chip-manis { background: var(--hs-chip-manis-bg); color: var(--hs-chip-manis-text); }
+
+/* ---------- Strip Cara Memesan ---------- */
+.hs-strip-section {
+  background: var(--hs-strip);
+  border-top: 1px solid var(--hs-border);
+  border-bottom: 1px solid var(--hs-border);
+}
+.hs-step-card {
+  background: var(--hs-canvas);
+  border: 1px solid var(--hs-border);
+  border-radius: 14px;
+  padding: 1.35rem;
+  height: 100%;
+}
+
+/* ---------- Kartu Aroma Partial (kompatibel katalog Anggota 2) ---------- */
+.kartu-aroma {
+  border: 1px solid var(--hs-border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--hs-canvas);
 }
 .kartu-aroma .foto-aroma {
   position: relative;
-  aspect-ratio: 4 / 3;
-  background: linear-gradient(135deg, #e9dfe8, #f3e7d6);
+  aspect-ratio: 1 / 1;
+  background: var(--hs-studio);
   overflow: hidden;
 }
 .kartu-aroma .foto-aroma img {
@@ -123,45 +541,140 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 3rem;
-  font-weight: 700;
-  color: var(--haura-utama);
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  color: var(--hs-muted);
 }
 .kartu-aroma .lencana-foto {
   position: absolute;
   top: 0.5rem;
   left: 0.5rem;
 }
-.kartu-aroma.kosong .foto-aroma img,
-.kartu-aroma.kosong .foto-kosong {
-  opacity: 0.45;
-}
-.harga-aroma {
-  color: var(--haura-utama-gelap);
-  font-weight: 700;
-}
-
-/* ---------- Kartu info ---------- */
-.kartu-info {
-  border: 1px solid var(--haura-garis);
-  border-radius: 0.75rem;
-  background: #fff;
-}
 .gambar-qris {
-  max-width: 240px;
+  max-width: 220px;
   width: 100%;
 }
 
-/* ---------- Footer pembeli ---------- */
-.footer-haura {
-  background: var(--haura-gelap);
-  color: rgba(255, 255, 255, 0.8);
+/* ---------- Form Radio Cards & Upload Dropzone ---------- */
+.hs-radio-card {
+  border: 1px solid var(--hs-border);
+  border-radius: 12px;
+  background: var(--hs-canvas);
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
-.footer-haura a {
-  color: #fff;
+.hs-radio-card:hover {
+  background: var(--hs-strip);
+}
+.hs-radio-card.is-selected,
+.hs-radio-card:has(input:checked) {
+  border-color: var(--hs-ink);
+  background: var(--hs-canvas);
+}
+.hs-upload-zone {
+  border: 2px dashed var(--hs-border);
+  border-radius: 12px;
+  background: var(--hs-strip);
+  padding: 1.5rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+.hs-upload-zone:hover {
+  background: var(--hs-studio);
+  border-color: #c8c8c8;
 }
 
-/* ---------- Layout admin ---------- */
+/* ---------- Peta Interaktif Minimalis Terang (Leaflet Positron) ---------- */
+.hs-map-shell {
+  position: relative;
+  min-height: 360px;
+  height: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--hs-border);
+  background: var(--hs-studio);
+  overflow: hidden;
+}
+.hs-map-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  z-index: 1;
+}
+.hs-map-pin {
+  background: var(--hs-ink);
+  color: #fff;
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  box-shadow: 0 6px 18px rgba(20, 20, 20, 0.22);
+}
+.hs-map-pin-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--hs-bronze);
+  display: inline-block;
+}
+.hs-map-floating {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 450;
+}
+.leaflet-control-zoom a {
+  background: #fff !important;
+  color: var(--hs-ink) !important;
+  border-color: var(--hs-border) !important;
+}
+.leaflet-control-zoom a:hover {
+  background: var(--hs-studio) !important;
+}
+
+/* ---------- Footer Minimalis (#F8F8F8) ---------- */
+.footer-haura {
+  background: var(--hs-footer);
+  border-top: 1px solid var(--hs-border);
+  color: var(--hs-muted);
+}
+.hs-footer-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--hs-ink);
+}
+.footer-haura a {
+  color: var(--hs-muted);
+  text-decoration: none;
+  transition: color 150ms ease-out;
+}
+.footer-haura a:hover {
+  color: var(--hs-ink);
+}
+.hs-pay-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--hs-border);
+  background: var(--hs-canvas);
+  color: var(--hs-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.25rem 0.65rem;
+}
+.hs-footer-bottom {
+  border-top: 1px solid var(--hs-border);
+}
+
+/* =====================================================================
+   LAYOUT ADMIN
+   ===================================================================== */
 .admin-sidebar {
   --bs-offcanvas-bg: var(--haura-gelap);
   --bs-offcanvas-color: #fff;
@@ -191,7 +704,7 @@ body {
 }
 .admin-sidebar .nav-link.active {
   color: #fff;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(184, 139, 74, 0.28);
 }
 .admin-konten {
   flex: 1;

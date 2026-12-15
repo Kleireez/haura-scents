@@ -15,212 +15,250 @@
         : url('/cek-pesanan');
 @endphp
 
-<div class="container py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <div>
-            <p class="small text-muted mb-1">Kode Transaksi (simpan untuk cek status)</p>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <h1 class="h3 judul-seksi mb-0" id="kodeTransaksi">{{ $transaksi->kode_transaksi }}</h1>
-                <button type="button" class="btn btn-sm btn-outline-haura" id="tombolSalinKode">Salin Kode</button>
+<div class="container container-hs py-4 py-md-5">
+    {{-- Header Kode Transaksi + Salin Kode + Status Pills --}}
+    <div class="hs-page-header d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <div>
+                <div class="small fw-semibold text-muted text-uppercase">Kode Transaksi</div>
+                <h1 class="h2 fw-bold tabular-nums mb-0" id="kodeTransaksi">{{ $transaksi->kode_transaksi }}</h1>
             </div>
+
+            <button type="button" class="btn btn-outline-haura btn-sm d-inline-flex align-items-center gap-1 px-3 py-2" id="tombolSalinKode">
+                <span class="material-symbols-outlined fs-6">content_copy</span>
+                <span id="labelSalinKode">Salin Kode</span>
+            </button>
         </div>
+
         <div class="d-flex flex-wrap gap-2">
-            <span class="badge fs-6 {{ StatusTransaksi::badge($transaksi->status) }}">
-                Pesanan: {{ StatusTransaksi::label($transaksi->status) }}
-            </span>
+            <span class="hs-badge-bronze">{{ StatusTransaksi::label($transaksi->status) }}</span>
             @if ($pembayaran)
-                <span class="badge fs-6 {{ StatusTransaksi::badgeBayar($statusBayar) }}">
+                <span class="hs-pay-chip rounded-pill px-3 py-1">
                     Bayar: {{ StatusTransaksi::labelBayar($statusBayar) }}
                 </span>
             @endif
         </div>
     </div>
 
-    <div class="row g-4">
-        {{-- ========== KOLOM KIRI: INSTRUKSI BAYAR & UNGGAH BUKTI ========== --}}
+    <div class="row g-4 align-items-start">
+        {{-- ========== KOLOM KIRI (7 COL): PEMBAYARAN & UNGGAH BUKTI ========== --}}
         <div class="col-12 col-lg-7">
-            <div class="kartu-info p-3 p-md-4 mb-4">
-                <h2 class="h5 mb-3">
-                    Pembayaran: {{ StatusTransaksi::labelMetode($metode) }}
-                </h2>
+            <section class="kartu-info p-3 p-md-4 d-flex flex-column gap-4">
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 pb-3 border-bottom">
+                    <div>
+                        <div class="small text-muted">Total Pembayaran</div>
+                        <div class="h3 hs-price mb-0">{{ Format::rupiah($transaksi->total_harga) }}</div>
+                    </div>
+                    @if ($pembayaran?->batas_waktu && in_array($metode, ['qris', 'transfer_bank'], true))
+                        <span class="hs-pay-chip rounded-pill px-3 py-1 {{ $statusBayar === 'kedaluwarsa' ? 'text-danger' : '' }}">
+                            Batas bayar: {{ $pembayaran->batas_waktu->format('d/m/Y H:i') }} WIB
+                        </span>
+                    @endif
+                </div>
 
-                <p class="mb-2">
-                    Total yang harus dibayar:
-                    <strong class="fs-4 harga-aroma ms-1">{{ Format::rupiah($transaksi->total_harga) }}</strong>
-                </p>
-
-                @if ($pembayaran?->batas_waktu && in_array($metode, ['qris', 'transfer_bank'], true))
-                    <p class="small {{ $statusBayar === 'kedaluwarsa' ? 'text-danger fw-semibold' : 'text-muted' }} mb-3">
-                        Batas waktu pembayaran: {{ $pembayaran->batas_waktu->format('d/m/Y H:i') }} WIB
-                    </p>
-                @endif
-
+                {{-- Detail Metode Pembayaran --}}
                 @if ($metode === 'tunai')
-                    <div class="alert alert-info mb-0">
-                        Pesanan Anda langsung <strong>diproses</strong>. Silakan bayar tunai sebesar
-                        <strong>{{ Format::rupiah($transaksi->total_harga) }}</strong> saat mengambil pesanan di toko.
-                        @if ($toko?->alamat)
-                            <div class="mt-2 small"><strong>Alamat toko:</strong> {{ $toko->alamat }}</div>
-                        @endif
+                    <div class="hs-surface-strip p-4">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="material-symbols-outlined">storefront</span>
+                            <strong class="small">Tunai di Toko</strong>
+                        </div>
+                        <p class="small text-muted mb-0">
+                            Pesanan Anda langsung <strong class="text-dark">diproses</strong>. Silakan bayar tunai sebesar
+                            <strong class="text-dark tabular-nums">{{ Format::rupiah($transaksi->total_harga) }}</strong>
+                            saat mengambil pesanan di toko.
+                            @if ($toko?->alamat && ! str_starts_with(trim($toko->alamat), '['))
+                                <br>Alamat toko: {{ $toko->alamat }}
+                            @endif
+                        </p>
                     </div>
                 @elseif ($metode === 'qris')
-                    @if ($toko?->gambar_qris)
-                        <div class="text-center border rounded p-3 bg-light-subtle mb-3">
-                            <img src="{{ asset('storage/' . $toko->gambar_qris) }}"
-                                 alt="Kode QRIS {{ $toko->nama_toko ?? config('app.name') }}"
-                                 class="gambar-qris img-fluid rounded">
-                            <p class="small text-muted mt-2 mb-0">
-                                Scan QRIS di atas dengan aplikasi e-wallet atau mobile banking Anda.
-                            </p>
-                        </div>
-                    @else
-                        <div class="alert alert-warning mb-3">
-                            Gambar QRIS toko belum diatur oleh admin. Silakan hubungi penjual via WhatsApp untuk mendapatkan QRIS.
-                        </div>
-                    @endif
-                @elseif ($metode === 'transfer_bank')
-                    @if ($toko?->nama_bank || $toko?->no_rekening)
-                        <div class="border rounded p-3 bg-light-subtle mb-3">
-                            <dl class="row mb-0">
-                                <dt class="col-sm-4">Bank</dt>
-                                <dd class="col-sm-8">{{ $toko->nama_bank ?: '-' }}</dd>
-
-                                <dt class="col-sm-4">No. Rekening</dt>
-                                <dd class="col-sm-8 fw-semibold">{{ $toko->no_rekening ?: '-' }}</dd>
-
-                                <dt class="col-sm-4 mb-0">Atas Nama</dt>
-                                <dd class="col-sm-8 mb-0">{{ $toko->atas_nama ?: '-' }}</dd>
-                            </dl>
-                        </div>
-                    @else
-                        <div class="alert alert-warning mb-3">
-                            Data rekening bank toko belum diatur oleh admin. Silakan hubungi penjual via WhatsApp.
-                        </div>
-                    @endif
-                @endif
-
-                {{-- ========== STATUS & FORM UNGGAH BUKTI ========== --}}
-                @if (in_array($metode, ['qris', 'transfer_bank'], true))
-                    <hr class="my-4">
-                    <h3 class="h6 mb-3">Bukti Pembayaran</h3>
-
-                    @if ($pembayaran->bukti_bayar)
-                        <div class="mb-3">
-                            <p class="small text-success fw-semibold mb-2">
-                                Bukti pembayaran sudah diunggah.
-                                @if ($statusBayar === 'menunggu')
-                                    Menunggu verifikasi admin.
-                                @elseif ($statusBayar === 'berhasil')
-                                    Pembayaran telah diverifikasi.
-                                @endif
-                            </p>
-                            <a href="{{ asset('storage/' . $pembayaran->bukti_bayar) }}" target="_blank" rel="noopener">
-                                <img src="{{ asset('storage/' . $pembayaran->bukti_bayar) }}"
-                                     alt="Bukti pembayaran {{ $transaksi->kode_transaksi }}"
-                                     class="img-thumbnail gambar-qris">
-                            </a>
-                        </div>
-                    @endif
-
-                    @if ($statusBayar === 'kedaluwarsa')
-                        <div class="alert alert-secondary mb-0">
-                            Batas waktu pembayaran sudah terlewat. Silakan buat pesanan baru atau hubungi penjual via WhatsApp.
-                        </div>
-                    @elseif ($statusBayar === 'berhasil')
-                        <div class="alert alert-success mb-0">
-                            Pembayaran sudah diverifikasi oleh admin.
-                        </div>
-                    @elseif ($bisaUnggah)
-                        <form action="{{ route('pesanan.bukti', $transaksi->kode_transaksi) }}" method="POST" enctype="multipart/form-data">
-                            @csrf
-                            <div class="mb-3">
-                                <label for="bukti_bayar" class="form-label">
-                                    {{ $pembayaran->bukti_bayar ? 'Ganti file bukti pembayaran' : 'Unggah bukti pembayaran' }}
-                                    <span class="text-danger">*</span>
-                                </label>
-                                <input type="file" id="bukti_bayar" name="bukti_bayar"
-                                       accept=".jpg,.jpeg,.png,image/jpeg,image/png" required
-                                       class="form-control @error('bukti_bayar') is-invalid @enderror">
-                                <div class="form-text">Hanya file gambar JPG, JPEG, atau PNG (maksimal 2 MB).</div>
-                                @error('bukti_bayar')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                    <div class="hs-surface-strip p-4 text-center">
+                        @if ($toko?->gambar_qris)
+                            <div class="bg-white border rounded-3 d-inline-block p-2 mb-3">
+                                <img src="{{ asset('storage/' . $toko->gambar_qris) }}"
+                                     alt="Kode QRIS {{ $toko->nama_toko ?? config('app.name') }}"
+                                     class="gambar-qris img-fluid">
                             </div>
-                            <button type="submit" class="btn btn-haura">
-                                {{ $pembayaran->bukti_bayar ? 'Unggah Ulang Bukti' : 'Unggah Bukti Pembayaran' }}
-                            </button>
-                        </form>
-                    @else
-                        <div class="alert alert-secondary mb-0">
-                            Unggah bukti tidak tersedia untuk status pesanan saat ini.
-                        </div>
-                    @endif
+                            <div class="small fw-semibold">QRIS &mdash; {{ $toko->nama_toko ?? config('app.name') }}</div>
+                            <p class="small text-muted mb-0">Pindai menggunakan aplikasi mobile banking atau e-wallet Anda.</p>
+                        @else
+                            <p class="small text-muted mb-0">
+                                Gambar QRIS toko belum diatur oleh admin. Silakan hubungi penjual via WhatsApp untuk mendapatkan QRIS.
+                            </p>
+                        @endif
+                    </div>
+                @elseif ($metode === 'transfer_bank')
+                    <div class="hs-surface-strip p-4">
+                        @if ($toko?->nama_bank || $toko?->no_rekening)
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-2">
+                                <div>
+                                    <div class="small fw-semibold text-muted text-uppercase">{{ $toko->nama_bank ?: 'Bank Tujuan' }}</div>
+                                    <div class="h4 hs-price mb-0" id="nomorRekening">{{ $toko->no_rekening ?: '-' }}</div>
+                                    <div class="small text-muted">a.n. {{ $toko->atas_nama ?: '-' }}</div>
+                                </div>
+                                @if ($toko->no_rekening)
+                                    <button type="button" class="btn btn-outline-haura btn-sm d-inline-flex align-items-center gap-1" id="tombolSalinRek">
+                                        <span class="material-symbols-outlined fs-6">content_copy</span>
+                                        <span id="labelSalinRek">Salin Rekening</span>
+                                    </button>
+                                @endif
+                            </div>
+                            <p class="small text-muted mb-0">
+                                Transfer tepat sebesar <strong class="text-dark tabular-nums">{{ Format::rupiah($transaksi->total_harga) }}</strong> agar verifikasi berjalan cepat.
+                            </p>
+                        @else
+                            <p class="small text-muted mb-0">
+                                Data rekening bank toko belum diatur oleh admin. Silakan hubungi penjual via WhatsApp.
+                            </p>
+                        @endif
+                    </div>
                 @endif
-            </div>
 
-            <div class="d-flex flex-wrap gap-2">
-                <a href="{{ $linkStatus }}" class="btn btn-outline-haura">Cek Status Pesanan</a>
-                @if ($linkWa)
-                    <a href="{{ $linkWa }}" target="_blank" rel="noopener" class="btn btn-wa">
-                        Hubungi Penjual via WhatsApp
-                    </a>
+                {{-- Bagian Bukti Pembayaran (khusus QRIS & Transfer Bank) --}}
+                @if (in_array($metode, ['qris', 'transfer_bank'], true))
+                    <div class="d-flex flex-column gap-3">
+                        <div class="small fw-semibold">Bukti Pembayaran</div>
+
+                        @if ($pembayaran->bukti_bayar)
+                            <div class="border rounded-3 p-3 d-flex align-items-center gap-3">
+                                <a href="{{ asset('storage/' . $pembayaran->bukti_bayar) }}" target="_blank" rel="noopener">
+                                    <img src="{{ asset('storage/' . $pembayaran->bukti_bayar) }}"
+                                         alt="Bukti pembayaran {{ $transaksi->kode_transaksi }}"
+                                         class="rounded object-fit-cover" style="width: 68px; height: 68px;">
+                                </a>
+                                <div>
+                                    <div class="small fw-semibold text-success">Bukti pembayaran sudah diunggah</div>
+                                    <div class="small text-muted">
+                                        @if ($statusBayar === 'menunggu')
+                                            Menunggu verifikasi admin.
+                                        @elseif ($statusBayar === 'berhasil')
+                                            Pembayaran telah diverifikasi.
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
+                        @if ($statusBayar === 'kedaluwarsa')
+                            <div class="hs-surface-strip p-3 small text-muted">
+                                Batas waktu pembayaran sudah terlewat. Silakan buat pesanan baru atau hubungi penjual via WhatsApp.
+                            </div>
+                        @elseif ($statusBayar === 'berhasil')
+                            <div class="hs-badge-emerald-soft justify-content-center py-2">
+                                Pembayaran sudah diverifikasi oleh admin.
+                            </div>
+                        @elseif ($bisaUnggah)
+                            <form action="{{ route('pesanan.bukti', $transaksi->kode_transaksi) }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-3">
+                                @csrf
+                                <label for="bukti_bayar" class="hs-upload-zone d-flex flex-column align-items-center gap-1">
+                                    <span class="material-symbols-outlined text-muted fs-2">cloud_upload</span>
+                                    <span class="small fw-semibold text-dark">
+                                        {{ $pembayaran->bukti_bayar ? 'Ganti Bukti Pembayaran' : 'Unggah Bukti Pembayaran' }} &mdash; JPG/PNG maks 2 MB
+                                    </span>
+                                    <span class="small text-muted" id="namaFileBukti">Klik untuk memilih gambar struk atau screenshot transfer</span>
+                                    <input type="file" id="bukti_bayar" name="bukti_bayar"
+                                           accept=".jpg,.jpeg,.png,image/jpeg,image/png" required
+                                           class="visually-hidden @error('bukti_bayar') is-invalid @enderror">
+                                </label>
+                                @error('bukti_bayar')
+                                    <div class="small text-danger">{{ $message }}</div>
+                                @enderror
+
+                                <div id="pratinjauBuktiBaru" class="border rounded-3 p-2 d-none align-items-center gap-3">
+                                    <img id="imgPratinjauBukti" src="" alt="Pratinjau bukti baru" class="rounded object-fit-cover" style="width: 56px; height: 56px;">
+                                    <div class="small">
+                                        <div class="fw-semibold">Bukti siap diunggah</div>
+                                        <div class="text-muted">Pastikan nominal {{ Format::rupiah($transaksi->total_harga) }} terlihat jelas.</div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-haura w-100 py-3 text-uppercase">
+                                    {{ $pembayaran->bukti_bayar ? 'Unggah Ulang Bukti' : 'Unggah Bukti' }}
+                                </button>
+                            </form>
+                        @else
+                            <div class="hs-surface-strip p-3 small text-muted">
+                                Unggah bukti tidak tersedia untuk status pesanan saat ini.
+                            </div>
+                        @endif
+                    </div>
                 @endif
-            </div>
+            </section>
         </div>
 
-        {{-- ========== KOLOM KANAN: RINCIAN PESANAN ========== --}}
-        <div class="col-12 col-lg-5">
-            <div class="kartu-info p-3 p-md-4">
-                <h2 class="h5 mb-3">Rincian Pesanan</h2>
+        {{-- ========== KOLOM KANAN (5 COL): RINCIAN PESANAN ========== --}}
+        <aside class="col-12 col-lg-5">
+            <div class="kartu-info p-3 p-md-4 d-flex flex-column gap-3">
+                <div class="pb-3 border-bottom">
+                    <h2 class="h5 judul-seksi mb-0">Rincian Pesanan</h2>
+                </div>
 
-                <dl class="row small mb-3">
-                    <dt class="col-5 text-muted">Nama Pembeli</dt>
-                    <dd class="col-7">{{ $transaksi->nama_pembeli ?: '-' }}</dd>
-
-                    <dt class="col-5 text-muted">No. WhatsApp</dt>
-                    <dd class="col-7">{{ $transaksi->no_whatsapp ?: '-' }}</dd>
-
-                    <dt class="col-5 text-muted">Tanggal Pesan</dt>
-                    <dd class="col-7">{{ $transaksi->tanggal_transaksi?->format('d/m/Y H:i') ?? '-' }}</dd>
-
-                    @if ($transaksi->tanggal_ambil)
-                        <dt class="col-5 text-muted">Perkiraan Ambil</dt>
-                        <dd class="col-7">{{ $transaksi->tanggal_ambil->format('d/m/Y') }}</dd>
-                    @endif
-
-                    @if ($transaksi->catatan)
-                        <dt class="col-5 text-muted">Catatan</dt>
-                        <dd class="col-7">{{ $transaksi->catatan }}</dd>
-                    @endif
-                </dl>
-
-                <hr>
-
-                <ul class="list-unstyled mb-3">
+                <div class="d-flex flex-column gap-3">
                     @foreach ($transaksi->detail as $detail)
-                        <li class="py-2 border-bottom">
-                            <div class="d-flex justify-content-between gap-2">
-                                <strong>{{ $detail->aroma->nama_aroma ?? 'Aroma' }}</strong>
-                                <strong>{{ Format::rupiah($detail->subtotal) }}</strong>
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <div class="small fw-semibold">{{ $detail->aroma->nama_aroma ?? 'Aroma' }}</div>
+                                <div class="small text-muted tabular-nums">
+                                    {{ $detail->jumlah_ml }} ml &times; {{ Format::rupiah($detail->harga_per_ml) }}/ml
+                                    @if ($detail->jenis_botol === 'dari_toko')
+                                        &bull; {{ $detail->botol->nama_botol ?? 'Botol toko' }} ({{ Format::rupiah($detail->harga_botol) }})
+                                    @else
+                                        &bull; Bawa botol sendiri
+                                    @endif
+                                </div>
                             </div>
-                            <div class="small text-muted">
-                                {{ $detail->jumlah_ml }} ml &times; {{ Format::rupiah($detail->harga_per_ml) }}/ml
-                                @if ($detail->jenis_botol === 'dari_toko')
-                                    + Botol {{ $detail->botol->nama_botol ?? 'toko' }} ({{ Format::rupiah($detail->harga_botol) }})
-                                @else
-                                    (bawa botol sendiri)
-                                @endif
-                            </div>
-                        </li>
+                            <span class="small hs-price flex-shrink-0">{{ Format::rupiah($detail->subtotal) }}</span>
+                        </div>
                     @endforeach
-                </ul>
+                </div>
 
-                <div class="d-flex justify-content-between align-items-baseline">
-                    <span class="fw-semibold">Total</span>
-                    <span class="fs-5 harga-aroma">{{ Format::rupiah($transaksi->total_harga) }}</span>
+                <div class="border-top pt-3 d-flex flex-column gap-2 small">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Nama Pembeli</span>
+                        <span class="fw-semibold">{{ $transaksi->nama_pembeli ?: '-' }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">No. WhatsApp</span>
+                        <span class="fw-semibold tabular-nums">{{ $transaksi->no_whatsapp ?: '-' }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Metode Pembayaran</span>
+                        <span class="fw-semibold">{{ StatusTransaksi::labelMetode($metode) }}</span>
+                    </div>
+                    @if ($transaksi->tanggal_ambil)
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Perkiraan Ambil</span>
+                            <span class="fw-semibold tabular-nums">{{ $transaksi->tanggal_ambil->format('d/m/Y') }}</span>
+                        </div>
+                    @endif
+                    @if ($transaksi->catatan)
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="text-muted">Catatan</span>
+                            <span class="text-end">{{ $transaksi->catatan }}</span>
+                        </div>
+                    @endif
+
+                    <div class="d-flex justify-content-between align-items-baseline pt-2 mt-1 border-top">
+                        <span class="fw-semibold">Total</span>
+                        <span class="h4 hs-price mb-0">{{ Format::rupiah($transaksi->total_harga) }}</span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column gap-2 pt-1">
+                    @if ($linkWa)
+                        <a href="{{ $linkWa }}" target="_blank" rel="noopener"
+                           class="btn btn-wa w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
+                            <span class="material-symbols-outlined fs-6">chat</span>
+                            <span>Konfirmasi via WhatsApp</span>
+                        </a>
+                    @endif
+                    <a href="{{ $linkStatus }}" class="btn btn-outline-haura w-100 py-2">
+                        Cek Status Pesanan
+                    </a>
                 </div>
             </div>
-        </div>
+        </aside>
     </div>
 </div>
 @endsection
@@ -228,17 +266,43 @@
 @push('scripts')
 <script>
 (() => {
-    const tombol = document.getElementById('tombolSalinKode');
-    const kode = document.getElementById('kodeTransaksi')?.textContent?.trim();
-    if (!tombol || !kode || !navigator.clipboard) return;
+    const salin = (btnId, labelId, teks, labelAwal) => {
+        const btn = document.getElementById(btnId);
+        const lbl = document.getElementById(labelId);
+        if (!btn || !lbl || !teks || !navigator.clipboard) return;
+        btn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(teks);
+                lbl.textContent = 'Tersalin!';
+                setTimeout(() => { lbl.textContent = labelAwal; }, 1600);
+            } catch (_) {}
+        });
+    };
 
-    tombol.addEventListener('click', async () => {
-        try {
-            await navigator.clipboard.writeText(kode);
-            tombol.textContent = 'Tersalin!';
-            setTimeout(() => { tombol.textContent = 'Salin Kode'; }, 1500);
-        } catch (_) {}
-    });
+    salin('tombolSalinKode', 'labelSalinKode', document.getElementById('kodeTransaksi')?.textContent?.trim(), 'Salin Kode');
+    salin('tombolSalinRek', 'labelSalinRek', document.getElementById('nomorRekening')?.textContent?.trim(), 'Salin Rekening');
+
+    const inputFile = document.getElementById('bukti_bayar');
+    const namaEl = document.getElementById('namaFileBukti');
+    const previewBox = document.getElementById('pratinjauBuktiBaru');
+    const previewImg = document.getElementById('imgPratinjauBukti');
+
+    if (inputFile) {
+        inputFile.addEventListener('change', () => {
+            const file = inputFile.files?.[0];
+            if (!file) return;
+            if (namaEl) namaEl.textContent = file.name;
+            if (previewBox && previewImg) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    previewImg.src = ev.target.result;
+                    previewBox.classList.remove('d-none');
+                    previewBox.classList.add('d-flex');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
 })();
 </script>
 @endpush
