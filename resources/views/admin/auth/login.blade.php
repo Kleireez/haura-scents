@@ -19,7 +19,7 @@
                     </svg>
                 </div>
                 <h1 class="h4 judul-seksi mb-1">Panel Admin {{ config('app.name') }}</h1>
-                <p class="small text-muted mb-0">Masuk dengan akun kasir atau pemilik toko.</p>
+                <p class="small text-muted mb-0">Masuk dengan akun pemilik toko.</p>
             </div>
 
             @if (session('sukses'))
