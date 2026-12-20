@@ -161,7 +161,11 @@
 
             <div class="hs-footer-bottom mt-4 pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted">
                 <span>&copy; {{ date('Y') }} {{ $namaTokoNav }}. Semua hak dilindungi.</span>
-                <span>Khusus pengambilan di toko</span>
+                <span class="d-flex align-items-center gap-3">
+                    <span>Khusus pengambilan di toko</span>
+                    <span aria-hidden="true">&middot;</span>
+                    <a href="{{ route('admin.login') }}" class="text-muted text-decoration-none">Login Admin</a>
+                </span>
             </div>
         </div>
     </footer>
